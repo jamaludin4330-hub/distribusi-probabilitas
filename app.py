@@ -18,6 +18,7 @@ DIST = {
     "beta": lambda p: stats.beta(p["a"], p["b"]),
 }
 DISKRIT = {"binomial", "hipergeometrik", "geometrik", "poisson"}
+MODELS = ("gemini-3.8-flash", "gemini-3.5-flash-lite")  # utama, lalu cadangan
 
 
 @app.get("/")
@@ -50,7 +51,7 @@ def hitung():
 @app.post("/api/ai")
 def ai():
     if not os.getenv("GEMINI_API_KEY"):
-        return jsonify(error="API key belum diisi di file .env"), 503
+        return jsonify(error="API key belum diisi"), 503
     data = request.get_json(silent=True) or {}
     hasil = data.get("hasil", [])[:10]
     mode = data.get("mode", "rangkuman")
@@ -79,10 +80,16 @@ def ai():
     prompt = f"{gaya}\n\n{tugas}\n\nHasil perhitungan:\n" + "\n".join(map(str, hasil))
     try:
         with genai.Client() as client:
-            r = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
-        return jsonify(teks=r.text)
-    except Exception as e:  # kuota habis, key salah, atau jaringan putus
-        return jsonify(error=f"AI gagal: {e}"), 502
+            # kalau model utama penuh, otomatis pindah ke model cadangan
+            for model in MODELS:
+                try:
+                    r = client.models.generate_content(model=model, contents=prompt)
+                    return jsonify(teks=r.text)
+                except Exception as e:  # server penuh, kuota habis, atau jaringan putus
+                    app.logger.warning("Model %s gagal: %s", model, e)
+    except Exception as e:  # klien gagal dibuat
+        app.logger.warning("Klien Gemini gagal: %s", e)
+    return jsonify(error="AI sedang sibuk atau tidak bisa dihubungi. Coba lagi sebentar."), 502
 
 
 if __name__ == "__main__":
