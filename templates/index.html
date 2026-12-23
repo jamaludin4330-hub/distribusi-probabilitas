@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Distribusi Probabilitas</title>
+<link rel="icon" href="{{ url_for('static',filename='images/logos/favicon.png') }}">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='lab.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js"></script>
+</head>
+<body class="DEFAULT_THEME bg-white">
+<div id="main-wrapper" class="flex">
+
+  <aside id="side" class="with-vertical left-sidebar hidden xl:block -translate-x-full xl:translate-x-0 fixed top-0 left-0 h-screen z-20 w-[270px] border-r border-border bg-white">
+    <div class="py-5 px-5">
+      <img src="{{ url_for('static',filename='images/logos/logoIcon.svg') }}" alt="" class="logo-img">
+      <b class="logo-teks">Lab Peluang</b>
+    </div>
+    <nav class="px-6" id="menu"></nav>
+  </aside>
+
+  <div class="page-wrapper w-full">
+    <header class="app-header top-header sticky top-0 z-10 bg-white border-b border-border py-3 px-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button id="burger" class="btn" aria-label="Buka menu"><iconify-icon icon="solar:hamburger-menu-linear"></iconify-icon></button>
+        <h1 class="card-title">Lab Distribusi Probabilitas</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <iconify-icon icon="solar:bell-bing-linear" class="text-2xl"></iconify-icon>
+        <img src="{{ url_for('static',filename='images/user.jpg') }}" alt="Profil" class="rounded-full foto">
+      </div>
+    </header>
+
+    <main class="max-w-full pt-6">
+      <div class="container full-container py-5">
+
+        <div class="card"><div class="card-body">
+          <h2 class="card-title" id="nm"></h2>
+          <div id="desc"></div>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h3 class="card-title mb-4">1. Isi angka, lalu tekan Hitung</h3>
+          <div class="row" id="form"></div>
+          <p id="err" role="alert"></p>
+          <div class="res" id="res"></div>
+          <div id="arti"></div>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h3 class="card-title mb-4">Hasil</h3>
+          <div id="hasil" class="kotak"></div>
+          <div id="statistik" class="kotak"></div>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h3 class="card-title mb-4">2. Lihat simulasinya</h3>
+          <div class="row">
+            <button class="btn" id="sim">▶ Putar</button>
+            <button class="btn" id="reset">Ulangi</button>
+            <label>Kecepatan
+              <select id="spd">
+                <option value="0">Pelan, satu per satu</option>
+                <option value="1">Cepat, sampai 3.000</option>
+              </select>
+            </label>
+          </div>
+          <div id="stage"></div>
+          <div id="stat" aria-live="polite"></div>
+          <div id="simc"></div>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h3 class="card-title mb-4">3. Grafik peluang</h3>
+          <div id="chart"></div>
+          <div id="info" class="m">Ketuk batang untuk melihat nilainya. Kuning = daerah yang ditanyakan.</div>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <details>
+            <summary>Lihat rumus dan langkah penyelesaian</summary>
+            <div class="f" id="rumus"></div>
+            <ol id="steps"></ol>
+          </details>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h3 class="card-title mb-4">Tabel distribusi</h3>
+          <div class="tabel-wrap"><table id="tabel"></table></div>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h3 class="card-title mb-4">Rangkuman dan soal studi kasus dari AI</h3>
+          <div class="m" id="count"></div>
+          <div class="row"><button class="btn" id="ai">Buat rangkuman dan soal</button></div>
+          <pre id="out"></pre>
+        </div></div>
+
+      </div>
+
+      <footer class="text-center py-6">
+        Design and Developed by <a href="https://tailwind-admin.com/" target="_blank" class="text-link">tailwind-admin.com</a>
+        • Distributed by <a href="https://themewagon.com/" target="_blank" class="text-link">ThemeWagon</a>
+      </footer>
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static',filename='app.js') }}"></script>
+</body>
+</html>

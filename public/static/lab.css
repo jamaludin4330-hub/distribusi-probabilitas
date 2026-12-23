@@ -1,0 +1,63 @@
+/* ===== Warna ===== */
+:root{
+  --ink:#2a3547;
+  --mut:#5a6a85;
+  --line:#dfe5ef;
+  --acc:#5d87ff;
+  --hi:#ffae1f;
+}
+
+/* ===== Tata letak ===== */
+.page-wrapper{min-width:0}
+@media (min-width:1200px){
+  .page-wrapper{margin-left:270px;width:calc(100% - 270px)}
+  #burger{display:none}
+}
+.card{margin-bottom:24px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+header h1.card-title{margin:0}
+.bg-lightprimary{background:#ecf2ff}
+
+/* ===== Sidebar dan header ===== */
+.logo-img{display:inline;width:32px;vertical-align:middle}
+.logo-teks{font-size:20px;vertical-align:middle}
+.foto{width:36px;height:36px}
+.menu-btn{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:8px;margin-bottom:2px;cursor:pointer}
+.menu-btn.active{background:var(--acc);color:#fff}
+#menu .caption{margin:18px 0 6px}
+
+/* ===== Form dan tombol ===== */
+input,select{display:block;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;color:var(--ink)}
+input{width:130px}
+.btn{display:inline-block;width:auto;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-weight:600;cursor:pointer}
+
+/* ===== Hasil dan penjelasan ===== */
+.res{font-size:24px;font-weight:600;color:var(--acc);margin-top:14px}
+.m{color:var(--mut)}
+.kotak{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:12px}
+.kotak>div{border-radius:10px;padding:14px;background:#ecf2ff}
+.kotak b{display:block;font-size:22px;color:var(--acc)}
+#statistik>div{background:#f4f7fb}
+#statistik b{color:var(--ink)}
+summary{cursor:pointer;font-weight:600}
+ol{list-style:decimal;padding-left:20px}
+li{margin-bottom:4px}
+.f{overflow-x:auto;white-space:pre;font-size:18px;border-left:4px solid var(--hi);padding-left:12px;margin:10px 0}
+pre{white-space:pre-wrap;font:inherit;margin:0}
+#out{margin-top:12px}
+
+/* ===== Tabel ===== */
+.tabel-wrap{max-height:360px;overflow:auto}
+#tabel{width:100%;border-collapse:collapse;text-align:left}
+#tabel th,#tabel td{padding:8px 12px;border-bottom:1px solid var(--line)}
+#tabel th{position:sticky;top:0;background:#fff}
+#tabel tr.pilih{background:#fff3d9}
+
+/* ===== Grafik dan animasi ===== */
+svg{width:100%;height:auto}
+#chart svg,#simc svg,#stage svg{max-width:700px;display:block;margin:auto}
+rect:hover{opacity:.7;cursor:pointer}
+.p{animation:pop .3s both;transform-box:fill-box;transform-origin:center}
+.j{animation:jatuh .7s cubic-bezier(.5,0,1,1) both}
+@keyframes pop{from{opacity:0;transform:scale(0)}}
+@keyframes jatuh{from{transform:translateY(-100px);opacity:0}}

@@ -1,0 +1,4 @@
+flask
+scipy
+google-genai
+python-dotenv
