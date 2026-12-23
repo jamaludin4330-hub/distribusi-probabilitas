@@ -43,8 +43,14 @@ summary{cursor:pointer;font-weight:600}
 ol{list-style:decimal;padding-left:20px}
 li{margin-bottom:4px}
 .f{overflow-x:auto;white-space:pre;font-size:18px;border-left:4px solid var(--hi);padding-left:12px;margin:10px 0}
-pre{white-space:pre-wrap;font:inherit;margin:0}
-#out{margin-top:12px}
+
+/* ===== Asisten AI ===== */
+#asisten .judul-ai{font-size:28px;margin-bottom:12px}
+#asisten .aksi-ai{margin-top:18px}
+#asisten .btn{background:#765ca8;border:1px solid #765ca8;padding:12px 18px}
+#asisten .btn-lain{background:#f8f9fa;color:var(--ink);border-color:var(--line)}
+#asisten .btn:disabled{opacity:.6;cursor:wait}
+#out{margin-top:16px;white-space:pre-wrap;line-height:1.6;color:var(--ink)}
 
 /* ===== Tabel ===== */
 .tabel-wrap{max-height:360px;overflow:auto}
@@ -61,4 +67,3 @@ rect:hover{opacity:.7;cursor:pointer}
 .j{animation:jatuh .7s cubic-bezier(.5,0,1,1) both}
 @keyframes pop{from{opacity:0;transform:scale(0)}}
 @keyframes jatuh{from{transform:translateY(-100px);opacity:0}}
-.keluaran{margin-top:12px;line-height:1.7}
