@@ -119,16 +119,25 @@ $('reset').onclick=reset;
 $('chart').onclick=e=>{const t=e.target.querySelector&&e.target.querySelector('title');if(t){const[x,y]=t.textContent.split(': ');$('info').textContent=cur.d.d?`Peluang X = ${x} adalah ${y}.`:`Di sekitar x = ${x}, kepadatannya ${y}. Peluang adalah luas, bukan tinggi batang.`}};
 
 /* ===== AI ===== */
-function info(){$('count').textContent=hist.length?`${hist.length} hasil tersimpan.`:'Tekan Hitung pada satu atau beberapa distribusi untuk mengumpulkan hasil.'}
+function info(){
+  $('count').textContent = hist.length
+    ? `${hist.length} hasil tersimpan.`
+    : 'Tekan Hitung pada satu atau beberapa distribusi untuk mengumpulkan hasil.';
+}
 async function mintaAI(jenis,tombol,keluaran){
   if(!hist.length){$(keluaran).textContent='Belum ada hasil. Tekan Hitung dulu.';return}
   $(tombol).disabled=true;
-  $(keluaran).textContent='AI sedang menyusun…';
+  $(keluaran).textContent=jenis==='rangkuman'?'AI sedang menyusun rangkuman…':'AI sedang menyusun soal studi kasus…';
   try{
     const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({jenis,hasil:hist.slice(-10)})});
     const j=await r.json();
-    $(keluaran).textContent=j.teks||j.error;
+    if(!r.ok){
+      $(keluaran).textContent=j.error||`Gagal memuat (${r.status}).`;
+    }else{
+      const prefix=j.sumber==='fallback'?'[Mode cadangan lokal — AI sedang sibuk]\n\n':'';
+      $(keluaran).textContent=prefix+(j.teks||j.error||'Tidak ada respons.');
+    }
   }catch(e){
     $(keluaran).textContent='Server tidak merespons. Coba lagi.';
   }
@@ -153,8 +162,6 @@ function isiHasil(){
   $('hasil').innerHTML=kotak(peluang);
   $('statistik').innerHTML=kotak([['Mean (μ)',m],['Varians (σ²)',v],['Standar deviasi (σ)',Math.sqrt(v)],['Modus',modus]]);
 }
-const hitungAsli=hitung;
-hitung=async function(simpan){await hitungAsli(simpan);isiHasil()};
 
 /* ===== Tabel Distribusi ===== */
 function isiTabel(){
@@ -173,6 +180,7 @@ function isiTabel(){
   $('tabel').innerHTML=`<tr><th>x</th><th>${d.d?'P(X = x)':'f(x)'}</th><th>P(X ≤ x)</th></tr>`+
     baris.map(([x,p,F])=>`<tr class="${sel(x)?'pilih':''}"><td>${fm(x)}</td><td>${fm(p)}</td><td>${fm(Math.min(1,F))}</td></tr>`).join('');
 }
-const hitungHasil=hitung;
-hitung=async function(simpan){await hitungHasil(simpan);isiTabel()};
+
+const hitungAsli=hitung;
+hitung=async function(simpan){await hitungAsli(simpan);isiHasil();isiTabel()};
 pilih(key);
