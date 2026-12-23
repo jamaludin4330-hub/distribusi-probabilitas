@@ -119,15 +119,26 @@ $('reset').onclick=reset;
 $('chart').onclick=e=>{const t=e.target.querySelector&&e.target.querySelector('title');if(t){const[x,y]=t.textContent.split(': ');$('info').textContent=cur.d.d?`Peluang X = ${x} adalah ${y}.`:`Di sekitar x = ${x}, kepadatannya ${y}. Peluang adalah luas, bukan tinggi batang.`}};
 
 /* ===== AI ===== */
-function info(){$('count').textContent=hist.length?`${hist.length} hasil tersimpan. AI akan merangkum semuanya.`:'Tekan Hitung pada satu atau beberapa distribusi untuk mengumpulkan hasil.'}
-$('ai').onclick=async()=>{if(!hist.length){$('out').textContent='Belum ada hasil. Tekan Hitung dulu.';return}
-$('ai').disabled=true;$('out').textContent='AI sedang menyusun…';
-try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hasil:hist.slice(-10)})});const j=await r.json();$('out').textContent=j.teks||j.error}
-catch(e){$('out').textContent='Server tidak bisa dihubungi. Pastikan app.py masih berjalan.'}
-$('ai').disabled=false};
+function info(){$('count').textContent=hist.length?`${hist.length} hasil tersimpan.`:'Tekan Hitung pada satu atau beberapa distribusi untuk mengumpulkan hasil.'}
+async function mintaAI(jenis,tombol,keluaran){
+  if(!hist.length){$(keluaran).textContent='Belum ada hasil. Tekan Hitung dulu.';return}
+  $(tombol).disabled=true;
+  $(keluaran).textContent='AI sedang menyusun…';
+  try{
+    const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({jenis,hasil:hist.slice(-10)})});
+    const j=await r.json();
+    $(keluaran).textContent=j.teks||j.error;
+  }catch(e){
+    $(keluaran).textContent='Server tidak merespons. Coba lagi.';
+  }
+  $(tombol).disabled=false;
+}
+$('aiR').onclick=()=>mintaAI('rangkuman','aiR','outR');
+$('aiS').onclick=()=>mintaAI('soal','aiS','outS');
 info();pilih('binomial');
 
-// ===== Kartu Hasil =====
+/* ===== Kartu Hasil ===== */
 function isiHasil(){
   const d=D[key],q={};for(const[i]of d.p)q[i]=parseFloat($('i_'+i).value);
   const a=parseFloat($('i_qa').value),b=parseFloat($('i_qb').value);
@@ -144,9 +155,8 @@ function isiHasil(){
 }
 const hitungAsli=hitung;
 hitung=async function(simpan){await hitungAsli(simpan);isiHasil()};
-pilih(key);
 
-// ===== Tabel Distribusi =====
+/* ===== Tabel Distribusi ===== */
 function isiTabel(){
   if($('err').textContent){$('tabel').innerHTML='';return}
   const{d,q,xs,sel,w}=cur,baris=[];
