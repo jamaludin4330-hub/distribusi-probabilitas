@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from google import genai
+from google.genai import types
 from scipy import stats
 
 load_dotenv()
@@ -18,7 +19,7 @@ DIST = {
     "beta": lambda p: stats.beta(p["a"], p["b"]),
 }
 DISKRIT = {"binomial", "hipergeometrik", "geometrik", "poisson"}
-MODELS = ("gemini-3.8-flash", "gemini-3.5-flash-lite")  # utama, lalu cadangan
+MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")  # yang cepat dulu, lalu cadangan
 
 
 @app.get("/")
@@ -79,8 +80,12 @@ def ai():
 
     prompt = f"{gaya}\n\n{tugas}\n\nHasil perhitungan:\n" + "\n".join(map(str, hasil))
     try:
-        with genai.Client() as client:
-            # kalau model utama penuh, otomatis pindah ke model cadangan
+        opsi = types.HttpOptions(
+            timeout=20000,  # maksimal 20 detik per model
+            retry_options=types.HttpRetryOptions(attempts=1),  # tanpa coba ulang
+        )
+        with genai.Client(http_options=opsi) as client:
+            # kalau model pertama gagal, otomatis pindah ke model cadangan
             for model in MODELS:
                 try:
                     r = client.models.generate_content(model=model, contents=prompt)
