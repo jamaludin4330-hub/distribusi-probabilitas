@@ -1,4 +1,5 @@
 import os
+
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from google import genai
@@ -19,6 +20,15 @@ DIST = {
 }
 DISKRIT = {"binomial", "hipergeometrik", "geometrik", "poisson"}
 
+# dicoba berurutan kalau model sebelumnya penuh atau gagal
+MODEL = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+
+PERINTAH = {
+    "rangkuman": "Rangkum semua hasil berikut beserta interpretasinya secara singkat.",
+    "soal": "Buat satu soal studi kasus untuk tiap hasil dengan parameter yang sama. "
+            "Setelah semua soal, tulis KUNCI JAWABAN bertahap.",
+}
+
 
 @app.get("/")
 def index():
@@ -32,11 +42,10 @@ def hitung():
         nama, op = data["dist"], data["op"]
         d = DIST[nama](data["p"])
         a, b = data["a"], data["b"]
-        geser = 1 if nama in DISKRIT else 0  # P(X >= a) diskrit menyertakan a
+        geser = 1 if nama in DISKRIT else 0
         if op == "eq":
             p = d.pmf(a)
         elif op == "le":
-            # pada data diskrit, isian "x atau a" dipakai sebagai batas
             p = d.cdf(a if nama in DISKRIT else b)
         elif op == "ge":
             p = d.sf(a - geser)
@@ -50,20 +59,22 @@ def hitung():
 @app.post("/api/ai")
 def ai():
     if not os.getenv("GEMINI_API_KEY"):
-        return jsonify(error="API key belum diisi di file .env"), 503
-    hasil = (request.get_json(silent=True) or {}).get("hasil", [])[:10]
+        return jsonify(error="API key belum diisi"), 503
+    data = request.get_json(silent=True) or {}
+    perintah = PERINTAH.get(data.get("jenis"), PERINTAH["rangkuman"])
+    hasil = "\n".join(map(str, data.get("hasil", [])[:10]))
     prompt = (
-        "Kamu dosen statistika. Dalam bahasa Indonesia, teks polos tanpa markdown: "
-        "(1) rangkum semua hasil berikut beserta interpretasinya; (2) buat satu soal "
-        "studi kasus untuk tiap hasil dengan parameter yang sama; (3) beri kunci "
-        "jawaban bertahap. Jangan mengubah angka hasil.\n\n" + "\n".join(map(str, hasil))
+        "Kamu dosen statistika. Jawab dalam bahasa Indonesia, teks polos tanpa markdown. "
+        f"{perintah} Jangan mengubah angka hasil.\n\n{hasil}"
     )
-    try:
-        with genai.Client() as client:
-            r = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
-        return jsonify(teks=r.text)
-    except Exception as e:  # kuota habis, key salah, atau jaringan putus
-        return jsonify(error=f"AI gagal: {e}"), 502
+    for model in MODEL:
+        try:
+            with genai.Client() as client:
+                r = client.models.generate_content(model=model, contents=prompt)
+            return jsonify(teks=r.text)
+        except Exception as e:
+            print(f"{model} gagal: {e}")
+    return jsonify(error="AI sedang sibuk atau kuota habis. Coba lagi beberapa menit lagi."), 502
 
 
 if __name__ == "__main__":
