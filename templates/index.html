@@ -36,11 +36,6 @@
     <main class="max-w-full pt-6">
       <div class="container full-container py-5">
 
-        <div class="bg-lightsecondary rounded-lg p-6 mb-6">
-          <h4 class="card-title">Selamat datang di Lab Peluang</h4>
-          <p>Pilih distribusi di menu, isi angkanya, lalu lihat hasil dan simulasinya.</p>
-        </div>
-
         <div class="card"><div class="card-body">
           <h2 class="card-title" id="nm"></h2>
           <div id="desc"></div>
@@ -96,24 +91,21 @@
           <div class="tabel-wrap"><table id="tabel"></table></div>
         </div></div>
 
-        <div class="card"><div class="card-body">
-          <h3 class="card-title mb-4">Rangkuman hasil</h3>
+        <div class="card" id="asisten"><div class="card-body">
+          <h3 class="card-title judul-ai">Asisten AI</h3>
           <div class="m" id="count"></div>
-          <button class="btn" id="aiR">Buat rangkuman</button>
-          <pre class="keluaran" id="outR"></pre>
-        </div></div>
-
-        <div class="card"><div class="card-body">
-          <h3 class="card-title mb-4">Soal studi kasus</h3>
-          <button class="btn" id="aiS">Buat soal</button>
-          <pre class="keluaran" id="outS"></pre>
+          <div class="row aksi-ai">
+            <button class="btn" id="ai">Buat rangkuman</button>
+            <button class="btn btn-lain" id="soal">Soal studi kasus</button>
+          </div>
+          <div id="out" aria-live="polite"></div>
         </div></div>
 
       </div>
 
       <footer class="text-center py-6">
         Design and Developed by <a href="https://tailwind-admin.com/" target="_blank" class="text-link">tailwind-admin.com</a>
-- Distributed by <a href="https://themewagon.com/" target="_blank" class="text-link">ThemeWagon</a>
+        • Distributed by <a href="https://themewagon.com/" target="_blank" class="text-link">ThemeWagon</a>
       </footer>
     </main>
   </div>
