@@ -119,35 +119,25 @@ $('reset').onclick=reset;
 $('chart').onclick=e=>{const t=e.target.querySelector&&e.target.querySelector('title');if(t){const[x,y]=t.textContent.split(': ');$('info').textContent=cur.d.d?`Peluang X = ${x} adalah ${y}.`:`Di sekitar x = ${x}, kepadatannya ${y}. Peluang adalah luas, bukan tinggi batang.`}};
 
 /* ===== AI ===== */
-function info(){
-  $('count').textContent = hist.length
-    ? `${hist.length} hasil tersimpan.`
-    : 'Tekan Hitung pada satu atau beberapa distribusi untuk mengumpulkan hasil.';
-}
-async function mintaAI(jenis,tombol,keluaran){
-  if(!hist.length){$(keluaran).textContent='Belum ada hasil. Tekan Hitung dulu.';return}
-  $(tombol).disabled=true;
-  $(keluaran).textContent=jenis==='rangkuman'?'AI sedang menyusun rangkuman…':'AI sedang menyusun soal studi kasus…';
+function info(){$('count').textContent=hist.length?`${hist.length} perhitungan siap dirangkum.`:'Tekan Hitung dulu untuk mengumpulkan hasil.'}
+async function mintaAI(mode){
+  if(!hist.length){$('out').textContent='Belum ada hasil. Tekan Hitung dulu.';return}
+  $('ai').disabled=$('soal').disabled=true;
+  $('out').textContent='AI sedang menyusun…';
   try{
-    const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({jenis,hasil:hist.slice(-10)})});
+    const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hasil:hist.slice(-10),mode})});
     const j=await r.json();
-    if(!r.ok){
-      $(keluaran).textContent=j.error||`Gagal memuat (${r.status}).`;
-    }else{
-      const prefix=j.sumber==='fallback'?'[Mode cadangan lokal — AI sedang sibuk]\n\n':'';
-      $(keluaran).textContent=prefix+(j.teks||j.error||'Tidak ada respons.');
-    }
+    $('out').textContent=j.teks||j.error;
   }catch(e){
-    $(keluaran).textContent='Server tidak merespons. Coba lagi.';
+    $('out').textContent='Server tidak bisa dihubungi. Pastikan app.py masih berjalan.';
   }
-  $(tombol).disabled=false;
+  $('ai').disabled=$('soal').disabled=false;
 }
-$('aiR').onclick=()=>mintaAI('rangkuman','aiR','outR');
-$('aiS').onclick=()=>mintaAI('soal','aiS','outS');
+$('ai').onclick=()=>mintaAI('rangkuman');
+$('soal').onclick=()=>mintaAI('soal');
 info();pilih('binomial');
 
-/* ===== Kartu Hasil ===== */
+// ===== Kartu Hasil =====
 function isiHasil(){
   const d=D[key],q={};for(const[i]of d.p)q[i]=parseFloat($('i_'+i).value);
   const a=parseFloat($('i_qa').value),b=parseFloat($('i_qb').value);
@@ -162,8 +152,11 @@ function isiHasil(){
   $('hasil').innerHTML=kotak(peluang);
   $('statistik').innerHTML=kotak([['Mean (μ)',m],['Varians (σ²)',v],['Standar deviasi (σ)',Math.sqrt(v)],['Modus',modus]]);
 }
+const hitungAsli=hitung;
+hitung=async function(simpan){await hitungAsli(simpan);isiHasil()};
+pilih(key);
 
-/* ===== Tabel Distribusi ===== */
+// ===== Tabel Distribusi =====
 function isiTabel(){
   if($('err').textContent){$('tabel').innerHTML='';return}
   const{d,q,xs,sel,w}=cur,baris=[];
@@ -180,7 +173,6 @@ function isiTabel(){
   $('tabel').innerHTML=`<tr><th>x</th><th>${d.d?'P(X = x)':'f(x)'}</th><th>P(X ≤ x)</th></tr>`+
     baris.map(([x,p,F])=>`<tr class="${sel(x)?'pilih':''}"><td>${fm(x)}</td><td>${fm(p)}</td><td>${fm(Math.min(1,F))}</td></tr>`).join('');
 }
-
-const hitungAsli=hitung;
-hitung=async function(simpan){await hitungAsli(simpan);isiHasil();isiTabel()};
+const hitungHasil=hitung;
+hitung=async function(simpan){await hitungHasil(simpan);isiTabel()};
 pilih(key);
