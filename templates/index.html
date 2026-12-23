@@ -36,6 +36,11 @@
     <main class="max-w-full pt-6">
       <div class="container full-container py-5">
 
+        <div class="bg-lightsecondary rounded-lg p-6 mb-6">
+          <h4 class="card-title">Selamat datang di Lab Peluang</h4>
+          <p>Pilih distribusi di menu, isi angkanya, lalu lihat hasil dan simulasinya.</p>
+        </div>
+
         <div class="card"><div class="card-body">
           <h2 class="card-title" id="nm"></h2>
           <div id="desc"></div>
@@ -92,10 +97,16 @@
         </div></div>
 
         <div class="card"><div class="card-body">
-          <h3 class="card-title mb-4">Rangkuman dan soal studi kasus dari AI</h3>
+          <h3 class="card-title mb-4">Rangkuman hasil</h3>
           <div class="m" id="count"></div>
-          <div class="row"><button class="btn" id="ai">Buat rangkuman dan soal</button></div>
-          <pre id="out"></pre>
+          <button class="btn" id="aiR">Buat rangkuman</button>
+          <pre class="keluaran" id="outR"></pre>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h3 class="card-title mb-4">Soal studi kasus</h3>
+          <button class="btn" id="aiS">Buat soal</button>
+          <pre class="keluaran" id="outS"></pre>
         </div></div>
 
       </div>
