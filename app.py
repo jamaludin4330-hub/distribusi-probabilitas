@@ -1,4 +1,5 @@
 import os
+import re
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from google import genai
@@ -20,6 +21,77 @@ DIST = {
 }
 DISKRIT = {"binomial", "hipergeometrik", "geometrik", "poisson"}
 MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")  # yang cepat dulu, lalu cadangan
+
+GAYA = (
+    "Kamu dosen statistika. Pakai bahasa Indonesia yang jelas, ringkas, dan mudah dipahami. "
+    "Teks polos: dilarang memakai markdown (tanda bintang, pagar, tabel), LaTeX, dan emoji. "
+    "Tulis judul bagian dengan huruf kapital, beri satu baris kosong antarbagian, dan "
+    "satu rumus per baris memakai simbol biasa seperti C(6,2), x, ^, ≤, ≥, μ, σ². "
+    "Desimal ditulis dengan koma. Jangan mengubah angka hasil, dan ambil nilai peluang "
+    "dari tabel acuan."
+)
+
+FORMAT_RANGKUMAN = """Untuk tiap hasil perhitungan, ikuti susunan ini:
+
+RANGKUMAN DISTRIBUSI (nama distribusi)
+
+PENGERTIAN
+Dua kalimat.
+
+SYARAT PEMAKAIAN
+1. ...
+2. ...
+
+DIKETAHUI
+Satu parameter per baris beserta artinya.
+
+RUMUS DAN HASIL
+Peluang yang dicari, rata-rata, varians, standar deviasi. Tiap rumus diikuti substitusi angka.
+
+KESIMPULAN
+Dua atau tiga kalimat arti angkanya."""
+
+FORMAT_SOAL = """Untuk tiap hasil perhitungan, buat satu studi kasus seperti contoh di buku:
+
+STUDI KASUS (nama distribusi)
+Cerita singkat 2-3 kalimat dari kehidupan nyata, memakai parameter yang sama.
+
+PERTANYAAN
+a. Peluang tepat sejumlah tertentu
+b. Peluang paling banyak sejumlah tertentu
+c. Peluang paling sedikit sejumlah tertentu
+d. Rata-rata, varians, dan standar deviasi
+
+DIKETAHUI
+Satu parameter per baris.
+
+JAWABAN
+Jawab a sampai d berurutan: tulis rumus, substitusi angka, hasil, lalu satu kalimat kesimpulan.
+
+Untuk distribusi kontinu, ganti pertanyaan a dengan peluang di antara dua nilai."""
+
+
+def acuan(baris):
+    """Menghitung tabel peluang supaya AI tidak menghitung sendiri."""
+    try:
+        nama, param = str(baris).split(";")[:2]
+        nama = nama.strip().lower()
+        p = {k: float(v) for k, v in re.findall(r"(\w+)=([-\d.e+]+)", param)}
+        p = {k: int(v) if k in ("n", "N", "S") else v for k, v in p.items()}
+        d = DIST[nama](p)
+        if nama in DISKRIT:
+            awal = int(d.ppf(0.0001))
+            akhir = min(int(d.ppf(0.9999)), awal + 15)
+            return "\n".join(
+                f"x={k}: P(X=x)={d.pmf(k):.4f}, P(X<=x)={d.cdf(k):.4f}, P(X>=x)={d.sf(k - 1):.4f}"
+                for k in range(awal, akhir + 1)
+            )
+        titik = [float(d.mean() + i * d.std()) for i in (-2, -1, 0, 1, 2)]
+        return "\n".join(
+            f"x={x:.4f}: P(X<=x)={d.cdf(x):.4f}, P(X>=x)={d.sf(x):.4f}" for x in titik
+        )
+    except (KeyError, TypeError, ValueError):
+        return ""
 
 
 @app.get("/")
@@ -55,30 +127,10 @@ def ai():
         return jsonify(error="API key belum diisi"), 503
     data = request.get_json(silent=True) or {}
     hasil = data.get("hasil", [])[:10]
-    mode = data.get("mode", "rangkuman")
+    susunan = FORMAT_SOAL if data.get("mode") == "soal" else FORMAT_RANGKUMAN
 
-    gaya = (
-        "Kamu asisten belajar statistika yang ramah. Pakai bahasa Indonesia santai "
-        "seperti ngobrol dengan teman (nih, yuk, kita, gak), tetap akurat. "
-        "Teks polos tanpa markdown, tanpa daftar, tanpa emoji. Tulis dalam paragraf "
-        "pendek yang dipisah satu baris kosong. Jangan mengubah angka hasil. "
-        "Tulis desimal dengan koma."
-    )
-    if mode == "soal":
-        tugas = (
-            "Buat satu soal studi kasus dari kehidupan sehari-hari untuk tiap hasil "
-            "dengan parameter yang sama, lalu jelaskan kunci jawabannya langkah demi "
-            "langkah. Akhiri dengan ajakan singkat untuk mencoba atau bertanya."
-        )
-    else:
-        tugas = (
-            "Buka dengan sapaan singkat. Lalu jelaskan arti setiap angka (parameter, "
-            "peluang, rata-rata, varian), kapan distribusi itu cocok dipakai, dan "
-            "perbandingan sederhana antara rata-rata dan varian. Tutup dengan "
-            "pertanyaan apakah sudah jelas."
-        )
-
-    prompt = f"{gaya}\n\n{tugas}\n\nHasil perhitungan:\n" + "\n".join(map(str, hasil))
+    isi = "\n\n".join(f"Hasil: {h}\nTabel acuan:\n{acuan(h)}" for h in hasil)
+    prompt = f"{GAYA}\n\n{susunan}\n\n{isi}"
     try:
         opsi = types.HttpOptions(
             timeout=20000,  # maksimal 20 detik per model
