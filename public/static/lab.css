@@ -61,3 +61,4 @@ rect:hover{opacity:.7;cursor:pointer}
 .j{animation:jatuh .7s cubic-bezier(.5,0,1,1) both}
 @keyframes pop{from{opacity:0;transform:scale(0)}}
 @keyframes jatuh{from{transform:translateY(-100px);opacity:0}}
+.keluaran{margin-top:12px;line-height:1.7}
